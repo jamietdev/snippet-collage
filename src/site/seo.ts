@@ -61,7 +61,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How long does it take to make a collage?',
-    a: 'About five minutes. Snippet cuts out each person in a few seconds and the collage is arranged for you, so most of the time goes into picking photos and a background. That makes it a good last-minute gift: export it and print it at home or at a photo shop the same day. The first visit also downloads the cutout model once.',
+    a: 'About five minutes. Snippet cuts out each person in a few seconds and the collage is arranged for you, so most of the time goes into picking photos and a background. That makes it a good last-minute gift: export it and print it at home or at a photo shop the same day.',
   },
   {
     q: 'What can I make with it?',
@@ -77,7 +77,11 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Where are my collages saved?',
-    a: 'In your browser, on this device only. Export a collage to keep a copy. Safari can clear a site’s saved data after about 7 days without a visit, so export anything you want to keep.',
+    a: 'In your browser, on this device only, and it saves as you go. Safari can clear a site’s saved data after about 7 days without a visit, so save a collage file of anything you want to keep.',
+  },
+  {
+    q: 'Can I save my progress and finish later?',
+    a: 'Yes. Your collage saves in this browser as you go. To keep a copy, or to carry on on another device, save it as a collage file: choose Save file in your collages list, or "save a collage file" under Export. It keeps your photos, cutouts and layout, unchanged. To pick up where you left off, choose Open file, or drop the file onto Snippet. It opens as a new collage you can keep editing.',
   },
 ]
 
