@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { CollageMeta } from '../lib/collages'
-import { SOURCE_URL } from '../site/seo'
+import { FEEDBACK_URL, SOURCE_URL } from '../site/seo'
 import { PlusIcon, SidebarIcon, TrashIcon } from './icons'
 
 function when(time: number) {
@@ -107,6 +107,7 @@ export function Sidebar({ collages, currentId, onOpen, onCreate, onDelete, onSav
           )}
         </p>
         <p className="sidebar-credits">
+          {FEEDBACK_URL && <a href={FEEDBACK_URL}>Send feedback</a>}
           <a href="/credits">Credits</a>
           {SOURCE_URL && <a href={SOURCE_URL}>Source code</a>}
         </p>

@@ -1,7 +1,7 @@
 /** Header and footer shared by the homepage and the plain text pages. */
 
 import { useState } from 'react'
-import { SOURCE_URL } from './seo'
+import { FEEDBACK_URL, SOURCE_URL } from './seo'
 
 /** True once this browser has a collage with something on it. */
 function hasSavedCollages() {
@@ -50,6 +50,7 @@ export function SiteFooter() {
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/credits">Credits</a>
+        {FEEDBACK_URL && <a href={FEEDBACK_URL}>Send feedback</a>}
       </nav>
     </footer>
   )

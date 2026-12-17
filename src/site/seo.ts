@@ -82,11 +82,16 @@ export const FAQ: { q: string; a: string }[] = [
 ]
 
 /**
- * Where "Send an idea" on the About page goes (it opens the visitor's email
- * app). Empty hides the box. The site has no server, so it cannot store
- * messages itself.
+ * Where feedback goes: "Send an idea" on the About page and the "Send
+ * feedback" links in the editor and the footer (they open the visitor's
+ * email app). Empty hides them all. The site has no server, so it cannot
+ * store messages itself; mail to this address is forwarded by Cloudflare
+ * Email Routing.
  */
-export const FEEDBACK_EMAIL = ''
+export const FEEDBACK_EMAIL = 'hello@snippetcollage.com'
+
+/** A mailto: link to FEEDBACK_EMAIL with the subject filled in. */
+export const FEEDBACK_URL = FEEDBACK_EMAIL ? `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Feedback on Snippet')}` : ''
 
 /**
  * Where Snippet's own source code lives (the AGPL asks that every user can get
