@@ -1,0 +1,452 @@
+/* Photos strip along the bottom, on the plain white page. */
+
+.tray-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  flex: 1 0 100%;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  width: 0;
+  padding: 2px 28px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  counter-reset: frame;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  box-shadow: none;
+  background: #fafafa;
+}
+
+.tile-blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile-add:hover {
+  background: var(--blush);
+}
+
+.tile.is-queued .thumb-canvas {
+  opacity: 0.45;
+}
+
+.tile.is-processing .thumb-canvas {
+  opacity: 0.45;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.tile.is-error .thumb-canvas,
+.tile.is-off .thumb-canvas {
+  opacity: 0.45;
+}
+
+.tile-error {
+  color: var(--danger);
+}
+
+.tile-remove {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--ink);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+  top: 0;
+  right: 0;
+}
+
+.tile:hover .tile-remove,
+.tile-remove:focus-visible {
+  opacity: 1;
+}
+
+.model-card.is-error strong {
+  color: var(--danger);
+}
+
+.bar {
+  height: 6px;
+  margin-top: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.tile.is-processing .tile-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+  display: none;
+}
+
+.bar.is-busy i {
+  background: var(--ink);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.tile-add {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: var(--accent-ink);
+  font-size: 13px;
+  border: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+.tile.is-selected {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.tray {
+  grid-area: film;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: 20px 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--film);
+  color: var(--ink);
+}
+
+.tray-grid li {
+  flex: 0 0 clamp(84px, 16vh, 158px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 5px 0;
+  box-shadow: none;
+}
+
+.tray-grid .tile {
+  grid-column: 1 / -1;
+  color: var(--ink);
+}
+
+.tray-grid li:nth-child(4n + 2) .tile {
+  background: #e6ddcb;
+}
+
+.tray-grid li:nth-child(4n + 3) .tile {
+  background: #cfd8d3;
+}
+
+.tray-grid li:not(.add-frame) {
+  counter-increment: frame;
+}
+
+.tray-grid .add-frame {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+  background: var(--film);
+}
+
+.tile-main {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.tile-status {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.tray-grid .tile.is-selected {
+  box-shadow: none;
+}
+
+.tray-grid li.add-frame {
+  box-shadow:
+    28px 0 0 var(--film),
+    -12px 0 0 var(--film);
+}
+
+.ratio i {
+  height: 30px;
+  margin-bottom: 5px;
+  max-width: 26px;
+  max-height: 28px;
+  border: 1.5px solid currentColor;
+  background: none;
+  opacity: 0.7;
+}
+
+.ratio.is-on i {
+  border-color: var(--tint);
+  background: #d3e4e8;
+  opacity: 1;
+}
+
+.tray-grid li:nth-child(n) .tile:not(.tile-add) {
+  background: #fff;
+}
+
+.tray-grid li:not(.add-frame)::before {
+  grid-row: 2;
+  font-size: 12px;
+  line-height: 1.3;
+  content: counter(frame);
+  color: #51626b;
+}
+
+.tray-grid li:not(.add-frame)::after {
+  grid-row: 2;
+  font-size: 12px;
+  line-height: 1.3;
+  content: counter(frame) 'A';
+  color: #51626b;
+}
+
+.tray .hint:last-child {
+  order: 2;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  color: #51626b;
+}
+
+.model-card {
+  background: none;
+  order: 2;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border: 0;
+  color: #51626b;
+}
+
+.tray .hint.is-error {
+  color: #a8321f;
+}
+
+.tray-grid li .tile.tile-add {
+  background: none;
+  gap: 8px;
+  border: 1px dashed #8fa4ac;
+  color: var(--ink);
+}
+
+.tray-grid li .tile.tile-add:hover {
+  background: #f6fafb;
+}
+
+.tray-grid .tile.is-selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    var(--c) 0 0 / 26% 5px,
+    var(--c) 0 0 / 5px 26%,
+    var(--c) 100% 0 / 26% 5px,
+    var(--c) 100% 0 / 5px 26%,
+    var(--c) 0 100% / 26% 5px,
+    var(--c) 0 100% / 5px 26%,
+    var(--c) 100% 100% / 26% 5px,
+    var(--c) 100% 100% / 5px 26%;
+  background-repeat: no-repeat;
+  --c: linear-gradient(var(--tint), var(--tint));
+  background-size:
+    26% 3px,
+    3px 26%,
+    26% 3px,
+    3px 26%,
+    26% 3px,
+    3px 26%,
+    26% 3px,
+    3px 26%;
+}
+
+.model-card .bar i {
+  background: var(--tint);
+}
+
+.tray :focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (hover: none) {
+  .tile-remove {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1020px) {
+  .tray-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .tray {
+    overflow: hidden;
+  }
+}
+
+/* Phones: the wrapper dissolves, so photos and layers each sit in their tab. */
+.left-col {
+  display: contents;
+}
+
+.controls [data-part='layers'] {
+  display: none;
+}
+
+/* Wider than a phone: photos, then layers, in one column on the left. The
+   query is the opposite of the phone layout's in phone.css. */
+@media (min-width: 901px) and (min-height: 501px), (min-width: 1001px) {
+  .left-col {
+    grid-area: photos;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 10px 12px 24px 28px;
+  }
+
+  .left-col .tray {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .left-col .tray .panel-head {
+    order: -1;
+    padding: 0;
+  }
+
+  .left-col .tray h2,
+  .left-col .layers-dock h2 {
+    font-size: inherit;
+    color: var(--muted);
+  }
+
+  /* Two photos a row. Wrapping flex, not grid: grid got the height of the
+     square cells wrong and let the hint below overlap the last row. */
+  .left-col .tray-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: none;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .left-col .tray-grid li:not(.add-frame) {
+    display: block;
+    flex: 0 0 calc(50% - 4px);
+    aspect-ratio: 1;
+  }
+
+  .left-col .tray-grid li:not(.add-frame) .tile {
+    height: 100%;
+  }
+
+  .left-col .tray-grid li::before,
+  .left-col .tray-grid li::after {
+    content: none;
+  }
+
+  /* "Add photos" leads the list as a full-width bar. */
+  .left-col .tray-grid .add-frame {
+    order: -1;
+    flex: 0 0 100%;
+    position: static;
+    box-shadow: none;
+    background: none;
+  }
+
+  .left-col .tray-grid .tile-add {
+    aspect-ratio: auto;
+    height: 44px;
+    grid-auto-flow: column;
+    gap: 6px;
+  }
+
+  .left-col .tray .hint,
+  .left-col .model-card {
+    order: 0;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+  }
+
+  .left-col .layers-dock {
+    flex: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .left-col .layers-dock h2 {
+    margin-bottom: 8px;
+  }
+}
+
+/* The left column is narrow: a layer's buttons only take room when it is
+   pointed at or selected, so the name gets the rest of the row. */
+@media (min-width: 901px) and (min-height: 501px) and (hover: hover), (min-width: 1001px) and (hover: hover) {
+  .left-col .layers li:not(:hover, :focus-within, .is-selected) .icon-btn {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .left-col {
+    padding-left: 16px;
+  }
+}

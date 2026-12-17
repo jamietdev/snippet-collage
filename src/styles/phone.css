@@ -1,0 +1,392 @@
+/* Phones and small tablets: one screen, no page scroll. The collage stays in
+   view, with one row of tools, one panel and a row of tabs beneath it. */
+
+.phone-tabs,
+.phone-only,
+.for-touch,
+.tools .phone-only {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .header,
+  .header-left {
+    gap: 12px;
+  }
+
+  .main {
+    flex-direction: column;
+  }
+
+  .stage-col {
+    order: 0;
+    flex: none;
+  }
+
+  .tools {
+    order: 1;
+  }
+
+  .tools > div {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 18px;
+  }
+
+  .zoom {
+    margin: 0;
+  }
+
+  .tray {
+    order: 2;
+  }
+
+  .controls {
+    order: 3;
+    padding: 24px 16px;
+  }
+
+  .model-card {
+    gap: 4px 12px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .stage-col {
+    order: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .header .wordmark {
+    gap: 7px;
+  }
+
+  .header .wordmark-logo {
+    width: 20px;
+    height: 20px;
+  }
+
+  .header-left {
+    flex: 1;
+  }
+
+  .title-wrap {
+    flex: 1;
+    width: 0;
+  }
+
+  .title-input {
+    text-overflow: ellipsis;
+  }
+
+  .save-note {
+    display: none;
+  }
+
+  .header-right {
+    flex: none;
+  }
+
+  .header .btn-primary {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  .app {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .header,
+  .site-header {
+    min-height: 54px;
+    padding: 8px 16px;
+  }
+
+  .header .btn-primary {
+    height: 38px;
+  }
+
+  /* Under 16px, iPhones zoom the page when a field is tapped. */
+  .title-input,
+  .custom-fields input {
+    font-size: 16px;
+  }
+
+  .main {
+    --panel: 184px;
+    display: grid;
+    grid-template: 'stage' minmax(0, 1fr) 'tools' 56px 'panel' var(--panel) 'tabs' 50px / minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .stage-col {
+    grid-area: stage;
+    padding: 0;
+  }
+
+  .stage-wrap {
+    flex: 1;
+    height: auto;
+  }
+
+  .selection-float,
+  .suggest,
+  .tools .suggest,
+  .title-wrap.in-stage {
+    display: none;
+  }
+
+  .title-wrap.in-header {
+    display: inline-grid;
+  }
+
+  .tools {
+    grid-area: tools;
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    gap: 0;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .tools > div {
+    display: contents;
+  }
+
+  .tools > div > button {
+    flex: 0 1 78px;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 56px;
+    padding: 0;
+    gap: 4px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .tools .zoom,
+  .main:not(.has-selection) .tools .when-selected:not(.when-idle),
+  .main.has-selection .tools button:not(.when-selected) {
+    display: none;
+  }
+
+  .main.has-selection .tools .phone-only {
+    display: flex;
+  }
+
+  .panel.controls {
+    grid-area: panel;
+    min-height: 0;
+    overflow: hidden auto;
+    gap: 14px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+    overscroll-behavior: contain;
+  }
+
+  .main[data-tab='photos'] .controls,
+  .main:not([data-tab='photos']) .tray,
+  .layers-dock,
+  .controls section {
+    display: none;
+  }
+
+  .main[data-tab='shape'] :is([data-part='shape'], [data-part='frame']),
+  .main[data-tab='background'] [data-part='background'] {
+    display: block;
+  }
+
+  .main[data-tab='leaves'] [data-part='leaves'] {
+    display: block;
+    margin-block: auto;
+  }
+
+  .main[data-tab='text'] [data-part='text'],
+  .main[data-tab='outline'] [data-part='outline'],
+  .main[data-tab='layers'] :is([data-part='layers'], [data-part='style']) {
+    display: block;
+  }
+
+  .controls section:not([data-part='frame'], [data-part='style']) h2,
+  .controls [data-part='background'] .row-between {
+    display: none;
+  }
+
+  .main[data-tab='shape'] [data-part='frame'] {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .controls [data-part='frame'] h2 {
+    margin: 0;
+  }
+
+  .custom-size {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 40px;
+  }
+
+  .custom-fields {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .custom-unit {
+    width: auto;
+  }
+
+  .swatches .swatch {
+    width: 34px;
+    height: 34px;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(6, 34px);
+    justify-content: space-around;
+    gap: 12px 0;
+  }
+
+  .leaves {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .leaves button,
+  .design-upload {
+    height: 84px;
+  }
+
+  .leaves img {
+    height: 72px;
+  }
+
+  .outline-controls {
+    gap: 18px;
+  }
+
+  .outline-controls input[type='range'] {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+  }
+
+  .outline-colours .swatch {
+    width: 28px;
+    height: 28px;
+  }
+
+  input[type='range'] {
+    --knob: 22px;
+    height: 34px;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    margin-top: -10px;
+  }
+
+  .layers li {
+    min-height: 48px;
+  }
+
+  .panel.tray {
+    grid-area: panel;
+    min-height: 0;
+    align-content: space-between;
+    gap: 6px 14px;
+    padding: 16px 0 18px;
+    overflow: hidden;
+  }
+
+  .tray-grid {
+    padding: 0 16px;
+  }
+
+  .tray-grid li {
+    flex-basis: 84px;
+    gap: 2px 0;
+  }
+
+  .tray-grid li.add-frame {
+    box-shadow:
+      16px 0 0 var(--film),
+      -12px 0 0 var(--film);
+  }
+
+  .tray .panel-head {
+    padding-left: 16px;
+  }
+
+  .tray .hint,
+  .tray .hint:last-child {
+    padding-inline: 0;
+  }
+
+  .tray .hint:not(.is-error, :last-child),
+  .tray:has(.model-card, .is-error) .hint:last-child,
+  .model-card > span,
+  .tray:has(.model-card) .hint {
+    display: none;
+  }
+
+  .model-card {
+    padding-inline: 0;
+    flex-wrap: nowrap;
+  }
+
+  .phone-tabs {
+    grid-area: tabs;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .phone-tabs button {
+    flex: 1 0 auto;
+    padding: 0 6px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .phone-tabs .is-on {
+    color: var(--ink);
+    box-shadow: inset 0 2px 0 var(--tint);
+  }
+
+  /* Nothing to edit yet: just the invitation to add photos. */
+  .main.is-empty {
+    grid-template: 'stage' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .main.is-empty > :is(.tools, .panel, .phone-tabs) {
+    display: none;
+  }
+}
+
+/* A phone on its side: collage on the left, everything else on the right. */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .main:not(.is-empty) {
+    grid-template: 'stage tools' 56px 'stage panel' minmax(0, 1fr) 'stage tabs' 46px / minmax(0, 1fr) 372px;
+  }
+}
+
+@media (hover: none) {
+  .for-touch {
+    display: block;
+  }
+
+  .for-mouse {
+    display: none;
+  }
+}

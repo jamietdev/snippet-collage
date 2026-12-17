@@ -1,0 +1,280 @@
+/* Header and buttons */
+
+.title-input:hover {
+  background: var(--blush);
+}
+
+.app {
+  height: 100dvh;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blush-deep) transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  scrollbar-gutter: auto;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--blush);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.icon-btn.sm {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--blush-deep);
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pill-btn:hover:not(:disabled) {
+  background: var(--blush-deep);
+}
+
+.pill-btn:disabled {
+  opacity: 0.35;
+}
+
+.title-input:focus {
+  background: #fff;
+  outline: 1px solid var(--ink);
+}
+
+.main {
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  display: grid;
+  grid-template:
+    'photos stage settings' minmax(0, 1fr)
+    'photos tools settings' auto / 240px minmax(0, 1fr) 280px;
+}
+
+/* Wide screens: both side columns the same width, so the collage sits in the
+   middle of the page. */
+@media (min-width: 1280px) {
+  .main {
+    grid-template-columns: 280px minmax(0, 1fr) 280px;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-style: normal;
+  transition:
+    transform 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+  height: 38px;
+  border-color: var(--ink);
+  letter-spacing: 0;
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px 22px;
+  border: 0;
+}
+
+.header .btn-primary {
+  height: 42px;
+  padding: 0 26px;
+  font-size: 15px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+
+/* The same mark as the browser tab. */
+.wordmark-logo {
+  flex: none;
+  display: block;
+  border-radius: 5px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-style: normal;
+  text-transform: capitalize;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+
+.btn-primary {
+  box-shadow: none;
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--tint);
+}
+
+@media (max-width: 1020px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  .main {
+    padding: 0;
+    gap: 0;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .app {
+    height: 100dvh;
+  }
+
+  .main {
+    grid-template-columns: 200px minmax(0, 1fr) 250px;
+  }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+}
+
+.save-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.save-note .spinner {
+  width: 10px;
+  height: 10px;
+}
+
+.save-note.is-error {
+  color: var(--danger);
+}
+
+/* The name field grows with the name (a hidden copy sets the width). */
+.title-wrap {
+  display: inline-grid;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.title-wrap::after {
+  content: attr(data-value) ' ';
+  grid-area: 1 / 1;
+  visibility: hidden;
+  overflow: hidden;
+  white-space: pre;
+  padding: 4px 8px;
+  font-family: var(--display);
+  font-size: 14px;
+}
+
+.title-wrap .title-input {
+  grid-area: 1 / 1;
+  width: 100%;
+  max-width: none;
+}
+
+.title-wrap.in-header {
+  display: none;
+}
+
+/* Sits just above the frame; .stage-col keeps a little room on top for it. */
+.stage-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(420px, 100%);
+  display: flex;
+}
+
+.title-wrap.in-stage {
+  flex: none;
+  max-width: 100%;
+}
+
+.title-wrap.in-stage::after,
+.title-wrap.in-stage .title-input {
+  font-size: 16px;
+  text-align: center;
+}
+
+.title-wrap.in-stage .title-input {
+  color: var(--ink);
+}

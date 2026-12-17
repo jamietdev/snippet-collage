@@ -1,0 +1,246 @@
+/* Collage and selection */
+
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  touch-action: none;
+}
+
+.stage-wrap.is-zoomed {
+  overflow: hidden;
+}
+
+.stage-inner {
+  position: absolute;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.stage-holder {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.stage-holder canvas {
+  display: block;
+}
+
+.dropzone strong,
+.stage-note strong {
+  font-family: var(--display);
+  font-size: 18px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dropzone span,
+.stage-note span {
+  color: var(--muted);
+  max-width: 26ch;
+}
+
+.dropzone em {
+  margin-top: 12px;
+}
+
+.stage-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stage-note .btn {
+  margin-top: 10px;
+}
+
+.spinner.lg {
+  width: 30px;
+  height: 30px;
+  border-width: 3px;
+  margin-bottom: 8px;
+}
+
+.drop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 30;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13.5px;
+  animation: rise 0.25s ease-out;
+}
+
+.selection-float {
+  position: absolute;
+  z-index: 3;
+  transform: translateX(-50%);
+  animation: rise 0.18s ease-out;
+}
+
+.selection-bar .pill-btn {
+  height: 32px;
+  padding: 0 9px;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.selection-bar .divider {
+  margin: 0 3px;
+}
+
+.spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--blush-deep);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+  border-radius: 50% !important;
+}
+
+.dropzone {
+  margin: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  border: 1px dashed #b0b0b0;
+}
+
+.dropzone:hover {
+  background: var(--blush);
+  border-color: var(--ink);
+}
+
+.suggest:hover {
+  background: var(--blush);
+}
+
+.drop-veil div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 56px;
+  background: #fff;
+  border: 1px dashed var(--ink);
+}
+
+.suggest {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  animation: rise 0.3s ease-out;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.stage-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  background: var(--paper);
+}
+
+.drop-veil strong {
+  font-family: var(--display);
+  font-size: 18px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+}
+
+/* The white frame sits on a white page, so an outline shows where it ends,
+   with or without a paper border. Editing only; never exported. */
+.frame {
+  box-shadow: 0 0 0 2px #aab6bb;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  grid-area: stage;
+  padding: 24px 0 14px;
+}
+
+
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 6px;
+  background: #fff;
+  white-space: nowrap;
+  border: 0;
+  box-shadow: 0 2px 14px rgb(38 52 61 / 0.16);
+}
+
+
+.header .pill-btn {
+  gap: 0.28em;
+}
+
+@media (max-width: 720px) {
+  .selection-bar .pill-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 1020px) {
+  .stage-col {
+    order: -1;
+  }
+
+  .stage-wrap {
+    flex: none;
+    height: min(68dvh, calc((100vw - 100px) * var(--doc-ratio) + 68px));
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .stage-wrap {
+    flex: 1;
+    height: auto;
+  }
+}

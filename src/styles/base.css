@@ -1,0 +1,90 @@
+/* Base: colours, type, resets */
+
+:root {
+  --danger: #c62828;
+  --body: var(--display);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  --red: #d42f24;
+  letter-spacing: 0;
+  --paper: #ffffff;
+  --ink: #26343d;
+  --accent: #26343d;
+  --accent-ink: #26343d;
+  --muted: #5d6c75;
+  --line: #e3e9eb;
+  --blush: #f2f6f7;
+  --blush-deep: #e6eef0;
+  --film: #ffffff;
+  --tint: #3d7180;
+  --display: 'Figtree Variable', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.count,
+output {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* One weight everywhere, whatever the browser would pick for headings. */
+body * {
+  font-weight: 400 !important;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--display);
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
