@@ -580,11 +580,11 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
               disabled={selectedIndex < 0 || selectedIndex === doc.layers.length - 1}
             >
               <ForwardIcon />
-              Raise
+              Forward
             </button>
             <button className="when-selected phone-only" onClick={() => selectedId && actions.step(selectedId, 'down')} disabled={selectedIndex < 1}>
               <BackwardIcon />
-              Lower
+              Backward
             </button>
             {!selectedText && (
               <>

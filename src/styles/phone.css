@@ -204,11 +204,18 @@
     white-space: nowrap;
   }
 
-  /* Eight tools for a selected sticker: a little tighter so they all fit. */
+  /* Eight tools for a selected sticker: a little tighter so they all fit.
+     Widths follow the labels, so "Backward" gets the room "Undo" does not need. */
   .main.has-selection .tools > div > button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     font-size: 11.5px;
     letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 380px) {
+    .main.has-selection .tools > div > button {
+      font-size: 10.5px;
+    }
   }
 
   .tools > div > button.is-on {
