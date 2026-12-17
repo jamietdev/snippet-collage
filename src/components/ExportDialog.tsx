@@ -4,21 +4,32 @@ import { errorReason, track } from '../lib/analytics'
 import { collageSettings } from '../lib/collageStats'
 import { canvasToBlob, downloadBlob, renderCollage } from '../lib/exportImage'
 import type { Asset, Doc } from '../state/store'
-import { CloseIcon, DownloadIcon } from './icons'
+import { CloseIcon, DownloadIcon, ShareIcon } from './icons'
 
 type Format = 'png' | 'jpeg'
 
 /**
- * Phones and tablets that can hand an image to the share sheet, where
- * "Save Image" puts it straight into Photos instead of the Files app.
+ * Whether this browser can hand an image to the system share sheet
+ * (Messages, AirDrop, Mail…): phones, tablets, Safari on a Mac, and Chrome
+ * and Edge on Mac and Windows. Firefox on a computer cannot.
  */
-function canSharePhotos(): boolean {
-  if (!window.matchMedia('(hover: none)').matches || typeof navigator.canShare !== 'function') return false
+function canShareImage(): boolean {
+  if (typeof navigator.canShare !== 'function') return false
   try {
     return navigator.canShare({ files: [new File([''], 'collage.png', { type: 'image/png' })] })
   } catch {
     return false
   }
+}
+
+/**
+ * How sharing is offered. On phones and tablets the share sheet is also how
+ * an image gets into Photos ("Save Image"), so it is the main button there;
+ * on a computer it sits next to the downloads.
+ */
+function shareMode(): 'phone' | 'computer' | null {
+  if (!canShareImage()) return null
+  return window.matchMedia('(hover: none)').matches ? 'phone' : 'computer'
 }
 
 const EXPORT_SIZES = [
@@ -47,8 +58,9 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [pixelRatio, setPixelRatio] = useState(2)
-  const [busy, setBusy] = useState<Format | 'photos' | null>(null)
-  const [sharePhotos] = useState(canSharePhotos)
+  const [busy, setBusy] = useState<Format | 'share' | null>(null)
+  const [sharing] = useState(shareMode)
+  const sharePhotos = sharing === 'phone'
   // Drawn, but drawing took so long that the share sheet needs a fresh tap.
   const [readyToShare, setReadyToShare] = useState<File | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
@@ -110,20 +122,21 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
     setReadyToShare(null)
     try {
       await navigator.share({ files: [file] })
-      setSaved('Done. If you chose “Save Image”, it is in Photos.')
-      track('exported', { size: sizeLabel, format: 'photos', ...collageSettings(doc, collageId) })
+      setSaved(sharePhotos ? 'Done. If you chose “Save Image”, it is in Photos.' : 'Shared.')
+      track('exported', { size: sizeLabel, format: sharePhotos ? 'photos' : 'share', ...collageSettings(doc, collageId) })
+      track('shared', { from: 'export', device: sharing ?? 'unknown' })
     } catch (e) {
       const name = e instanceof DOMException ? e.name : ''
       if (name === 'AbortError') return
       if (name === 'NotAllowedError') return setReadyToShare(file)
-      track('export_failed', { format: 'photos', size: sizeLabel, reason: errorReason(e) })
-      setError('The share sheet did not open. Try Save PNG instead.')
+      track('export_failed', { format: 'share', size: sizeLabel, reason: errorReason(e) })
+      setError('The share menu did not open. Try Save PNG instead.')
     }
   }
 
-  async function saveToPhotos() {
+  async function makeAndShare() {
     if (readyToShare) return share(readyToShare)
-    setBusy('photos')
+    setBusy('share')
     setError(null)
     setSaved(null)
     let file: File
@@ -132,7 +145,7 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
       const blob = await canvasToBlob(canvas, 'image/png')
       file = new File([blob], `snippet-collage-${timestamp()}.png`, { type: 'image/png' })
     } catch (e) {
-      track('export_failed', { format: 'photos', size: sizeLabel, reason: errorReason(e) })
+      track('export_failed', { format: 'share', size: sizeLabel, reason: errorReason(e) })
       setError('The image could not be made. Try a smaller size.')
       return
     } finally {
@@ -201,9 +214,9 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
         )}
 
         {sharePhotos && (
-          <button className="btn btn-primary export-photos" onClick={saveToPhotos} disabled={busy !== null}>
-            <DownloadIcon />
-            {busy === 'photos' ? 'Getting it ready…' : readyToShare ? 'Ready: tap to save to Photos' : 'Save to Photos'}
+          <button className="btn btn-primary export-photos" onClick={makeAndShare} disabled={busy !== null}>
+            <ShareIcon />
+            {busy === 'share' ? 'Getting it ready…' : readyToShare ? 'Ready: tap to save or share' : 'Save or share'}
           </button>
         )}
         <div className="export-actions">
@@ -215,6 +228,12 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
             <DownloadIcon />
             {busy === 'jpeg' ? 'Saving…' : 'Save JPEG'}
           </button>
+          {sharing === 'computer' && (
+            <button className="btn" onClick={makeAndShare} disabled={busy !== null}>
+              <ShareIcon />
+              {busy === 'share' ? 'Getting it ready…' : readyToShare ? 'Ready: click to share' : 'Share'}
+            </button>
+          )}
         </div>
         <button
           className="link-btn export-file"
@@ -232,7 +251,13 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
           Or save a collage file to keep editing later
         </button>
         <p className={`export-note ${error ? 'is-error' : ''}`} role="status">
-          {error ?? saved ?? (sharePhotos ? 'Save to Photos opens the share sheet: pick “Save Image”.' : 'PNG is lossless. JPEG is smaller.')}
+          {error ??
+            saved ??
+            (sharePhotos
+              ? 'Save or share opens the share sheet: “Save Image” puts it in Photos, or send it by Messages, AirDrop and more.'
+              : sharing === 'computer'
+                ? 'Share sends it by Messages, AirDrop, Mail and more. PNG is lossless, JPEG smaller.'
+                : 'PNG is lossless. JPEG is smaller.')}
         </p>
       </div>
     </dialog>

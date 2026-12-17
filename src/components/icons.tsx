@@ -137,6 +137,14 @@ export const DownloadIcon = (p: P) => (
     <path d="M5 20h14" />
   </Icon>
 )
+/** The share-sheet arrow out of a box. */
+export const ShareIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 3v12" />
+    <path d="m7.5 7.5 4.5-4.5 4.5 4.5" />
+    <path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
+  </Icon>
+)
 export const EnvelopeIcon = (p: P) => (
   <Icon {...p}>
     <rect x="3" y="5" width="18" height="14" rx="3" />
