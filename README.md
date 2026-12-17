@@ -100,8 +100,8 @@ Design choices worth knowing:
 Snippet is **AGPL-3.0-or-later** (`LICENSE.md`), to match
 `@imgly/background-removal` (AGPL-3.0), which runs the ISNet model with
 `onnxruntime-web` (MIT). Everyone using the hosted site must be able to get
-the source: set `SOURCE_URL` in `src/site/seo.ts` to show the "Source code"
-links in the footer, collage drawer and Credits page.
+the source, so the footer, collage drawer and Credits page link to this
+repository (`SOURCE_URL` in `src/site/seo.ts`).
 
 `libheif-js` (HEIC decoding) is LGPL-3.0, loaded unmodified as a separate
 chunk. React, Konva and react-konva are MIT; the fonts are SIL OFL, self-hosted

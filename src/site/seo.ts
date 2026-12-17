@@ -99,6 +99,7 @@ export const FEEDBACK_URL = FEEDBACK_EMAIL ? `mailto:${FEEDBACK_EMAIL}?subject=$
 
 /**
  * Where Snippet's own source code lives (the AGPL asks that every user can get
- * it). Empty hides the "Source code" links until the repository is public.
+ * it). Shown as "Source code" in the footer, the collage drawer and on Credits.
+ * Empty hides those links.
  */
-export const SOURCE_URL = ''
+export const SOURCE_URL = 'https://github.com/jamietdev/snippet-collage'
