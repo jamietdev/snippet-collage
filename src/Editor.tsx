@@ -49,6 +49,18 @@ function readFrame(): FrameStyle {
 
 const ZOOM_STEP = 1.4
 
+// Set once the cutout model has loaded here, so the download note is only
+// shown to people who have not downloaded it yet.
+const CUTOUT_READY_KEY = 'posy.cutoutReady'
+
+function readCutoutReady(): boolean {
+  try {
+    return localStorage.getItem(CUTOUT_READY_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 /** On a phone, one of these panels shows at a time under the collage. */
 const PHONE_TABS = [
   { id: 'photos', label: 'Photos' },
@@ -92,11 +104,13 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
   const setZoom = useCallback((next: number) => setZoomRaw(Math.min(MAX_ZOOM, Math.max(1, Math.round(next * 100) / 100))), [])
   const inputRef = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState<PhoneTab>('photos')
+  const [cutoutReady] = useState(readCutoutReady)
 
   const placed = useMemo(() => new Set(doc.layers.map((l) => l.id)), [doc.layers])
   const working = assets.filter((a) => a.status === 'queued' || a.status === 'processing').length
   const selectedIndex = doc.layers.findIndex((l) => l.id === selectedId)
   const hasLayers = doc.layers.length > 0
+  const isEmpty = state.hydrated && photos.length === 0 && !hasLayers
   // Photos on the canvas plus those still on their way.
   const missing = idealCount(canvasSize(doc)) - (doc.layers.filter((l) => !isLeaf(l.id) && !isText(l.id)).length + working)
 
@@ -400,6 +414,15 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
     }
   }
 
+  useEffect(() => {
+    if (state.model.phase !== 'ready') return
+    try {
+      localStorage.setItem(CUTOUT_READY_KEY, '1')
+    } catch {
+      // Not saved; the download note may show again next visit.
+    }
+  }, [state.model.phase])
+
   let overlay = null
   if (!state.hydrated) {
     overlay = (
@@ -408,7 +431,7 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
         <strong>Opening collage</strong>
       </div>
     )
-  } else if (photos.length === 0 && !hasLayers) {
+  } else if (isEmpty) {
     overlay = (
       <button className="dropzone" onClick={choose}>
         <strong className="for-mouse">Drop photos here</strong>
@@ -571,6 +594,15 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
             overlay={overlay}
             title={titleField('in-stage')}
           />
+          {isEmpty && (
+            <div className="start-notes">
+              <p>Your photos stay on your device.</p>
+              {!cutoutReady && state.model.phase !== 'ready' && (
+                <p>The first time, Snippet downloads its cutout tool (about 100 MB). Wi-Fi helps.</p>
+              )}
+              <p>Collages are kept in this browser, so clearing browser data deletes them. “Save file” in Your collages keeps a backup.</p>
+            </div>
+          )}
         </div>
 
         <Controls doc={doc} assets={assets} selectedId={selectedId} actions={actions} frame={frame} onFrame={chooseFrame} onBackgroundImage={setBackgroundImage} onDesignImage={addDesign} />

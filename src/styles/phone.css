@@ -378,7 +378,9 @@
     grid-template: 'stage' minmax(0, 1fr) / minmax(0, 1fr);
   }
 
-  .main.is-empty > :is(.tools, .panel, .phone-tabs) {
+  /* .left-col is display: contents here, so its panels need their own rule. */
+  .main.is-empty > :is(.tools, .panel, .phone-tabs),
+  .main.is-empty > .left-col > .panel {
     display: none;
   }
 }

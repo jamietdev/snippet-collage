@@ -25,6 +25,10 @@ if (!template.includes('<title>Snippet</title>') || !template.includes('<div id=
   throw new Error('[prerender] index.html no longer has the <title> or root div this script replaces.')
 }
 
+// Describes public/share.jpg.
+const SHARE_ALT =
+  'Two photo collages made with Snippet: a couple with their shih tzu, and a family with baby twins, with the people cut out and arranged'
+
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 // JSON inside <script> must not be able to close the tag.
 const json = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
@@ -41,7 +45,13 @@ function head(page, structured = []) {
     `<meta property="og:title" content="${esc(page.title)}" />`,
     `<meta property="og:description" content="${esc(page.description)}" />`,
     url ? `<meta property="og:url" content="${url}" />` : '',
-    '<meta name="twitter:card" content="summary" />',
+    // public/share.jpg, made by tools/make-share-images.py. Share previews need an absolute address.
+    site ? `<meta property="og:image" content="${site}/share.jpg" />` : '',
+    site ? '<meta property="og:image:type" content="image/jpeg" />' : '',
+    site ? '<meta property="og:image:width" content="1200" />' : '',
+    site ? '<meta property="og:image:height" content="630" />' : '',
+    site ? `<meta property="og:image:alt" content="${esc(SHARE_ALT)}" />` : '',
+    `<meta name="twitter:card" content="${site ? 'summary_large_image' : 'summary'}" />`,
     ...structured.map((data) => `<script type="application/ld+json">${json(data)}</script>`),
   ]
   return tags.filter(Boolean).join('\n    ')

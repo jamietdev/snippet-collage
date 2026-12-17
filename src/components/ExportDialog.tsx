@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { canvasSize, printInches } from '../config'
-import { track } from '../lib/analytics'
+import { errorReason, track } from '../lib/analytics'
 import { collageSettings } from '../lib/collageStats'
 import { canvasToBlob, downloadBlob, renderCollage } from '../lib/exportImage'
 import type { Asset, Doc } from '../state/store'
@@ -69,6 +69,7 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
   }, [doc, assets])
 
   async function save(format: Format) {
+    const sizeLabel = EXPORT_SIZES.find((s) => s.ratio === pixelRatio)?.label ?? pixelRatio
     setBusy(format)
     setError(null)
     setSaved(null)
@@ -80,9 +81,10 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
       downloadBlob(blob, name)
       console.info(`[snippet] export ${canvas.width}×${canvas.height} ${format}: ${Math.round(performance.now() - started)} ms, ${(blob.size / 1e6).toFixed(1)} MB`)
       setSaved(`Saved ${name}`)
-      track('exported', { size: EXPORT_SIZES.find((s) => s.ratio === pixelRatio)?.label ?? pixelRatio, format, ...collageSettings(doc, collageId) })
+      track('exported', { size: sizeLabel, format, ...collageSettings(doc, collageId) })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The collage could not be saved.')
+      track('export_failed', { format, size: sizeLabel, reason: errorReason(e) })
+      setError('The image could not be saved. Try a smaller size.')
     } finally {
       setBusy(null)
     }

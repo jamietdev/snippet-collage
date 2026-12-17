@@ -7,6 +7,7 @@ import { About } from './site/About'
 import { Privacy, Terms } from './site/Legal'
 import { Credits } from './site/Credits'
 import { ConsentNote } from './site/ConsentNote'
+import { ErrorScreen } from './components/ErrorScreen'
 
 // The editor (and everything it pulls in) loads only when someone opens it.
 const App = lazy(() => import('./App.tsx'))
@@ -36,7 +37,9 @@ function Page() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Page />
-    <ConsentNote />
+    <ErrorScreen>
+      <Page />
+      <ConsentNote />
+    </ErrorScreen>
   </StrictMode>,
 )

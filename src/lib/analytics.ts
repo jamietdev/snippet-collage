@@ -169,3 +169,13 @@ export function trackFirstEdit(how: string) {
   edited = true
   track('collage_edited', { how })
 }
+
+/**
+ * A short reason for a failure: the error's name and the first line of its
+ * message, cut to 120 characters. Never the stack, which carries file paths.
+ */
+export function errorReason(error: unknown) {
+  if (!(error instanceof Error)) return 'Unknown'
+  const line = error.message.split('\n')[0].trim()
+  return (line ? `${error.name}: ${line}` : error.name).slice(0, 120)
+}
