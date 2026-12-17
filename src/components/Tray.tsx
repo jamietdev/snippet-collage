@@ -5,35 +5,13 @@ import { CloseIcon, PlusIcon, RetryIcon } from './icons'
 
 const STAGE_LABEL = { decode: 'Opening', segment: 'Cutting out', finish: 'Outlining' }
 
-function megabytes(bytes: number) {
-  return `${Math.round(bytes / 1e6)} MB`
-}
-
+/** Shown only when the cutout model fails to load; while it loads, the photos' own labels show progress. */
 function ModelCard({ model }: { model: ModelState }) {
-  if (model.phase === 'idle' || model.phase === 'ready') return null
-  if (model.phase === 'error') {
-    return (
-      <div className="model-card is-error" role="alert">
-        <strong>The cutout model didn’t load</strong>
-        <span>Check your connection, then retry a photo.</span>
-      </div>
-    )
-  }
-  const downloading = model.phase === 'download'
-  const fraction = downloading && model.total > 0 ? model.loaded / model.total : downloading ? 0 : 1
+  if (model.phase !== 'error') return null
   return (
-    <div className="model-card" role="status">
-      <strong>{downloading ? 'Downloading model' : 'Starting model'}</strong>
-      <span>
-        {downloading
-          ? model.total > 0
-            ? `${megabytes(model.loaded)} of ${megabytes(model.total)} · one-time download`
-            : 'Starting download'
-          : 'Starting the model on your device'}
-      </span>
-      <div className={`bar ${downloading ? '' : 'is-busy'}`}>
-        <i style={{ width: `${Math.round(fraction * 100)}%` }} />
-      </div>
+    <div className="model-card is-error" role="alert">
+      <strong>The cutout model didn’t load</strong>
+      <span>Check your connection, then retry a photo.</span>
     </div>
   )
 }

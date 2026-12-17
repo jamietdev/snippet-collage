@@ -76,20 +76,6 @@
   color: var(--danger);
 }
 
-.bar {
-  height: 6px;
-  margin-top: 6px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s;
-}
-
 .tile.is-processing .tile-main::after {
   content: '';
   position: absolute;
@@ -98,11 +84,6 @@
   background-size: 250% 100%;
   animation: shimmer 1.4s linear infinite;
   display: none;
-}
-
-.bar.is-busy i {
-  background: var(--ink);
-  animation: pulse 1.2s ease-in-out infinite;
 }
 
 .tile-add {
@@ -300,10 +281,6 @@
     3px 26%,
     26% 3px,
     3px 26%;
-}
-
-.model-card .bar i {
-  background: var(--tint);
 }
 
 .tray :focus-visible {

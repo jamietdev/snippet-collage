@@ -363,13 +363,6 @@ input[type='range'] {
   color: var(--ink);
 }
 
-.model-card .bar {
-  align-self: center;
-  width: 120px;
-  margin: 0;
-  background: #cbd8dc;
-}
-
 .export-card {
   position: relative;
   width: min(440px, calc(100vw - 32px));
