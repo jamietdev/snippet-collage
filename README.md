@@ -23,8 +23,11 @@ npm run dev      # http://localhost:5183
 | `npm run lint` | oxlint |
 | `npm run deploy` | Build and publish to Cloudflare (needs `wrangler login`) |
 
-Needs Node 20.19+ or 22.12+. The first photo downloads the cutout model once
-(about 100 MB) from IMG.LY's CDN; the browser caches it.
+Needs Node 20.19+ or 22.12+. `dev` and `build` first copy the cutout model
+(about 100 MB, from IMG.LY's file server, checked by SHA-256) into
+`public/model/` (`tools/fetch-model.mjs`), so the site serves it itself. Every
+file is under Cloudflare's 25 MiB limit. The browser caches it after the first
+photo.
 
 ## Hosting
 
@@ -47,10 +50,8 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-To serve the model yourself, unpack
-`https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz`,
-host its `dist/` folder, and build with `VITE_BG_ASSET_PATH` set to that URL
-(trailing slash included).
+To load the model from somewhere else, build with `VITE_BG_ASSET_PATH` set to
+that URL (trailing slash included).
 
 ## Architecture
 

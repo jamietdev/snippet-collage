@@ -2,13 +2,13 @@ import { preload, removeBackground, type Config } from '@imgly/background-remova
 import type { BackgroundRemover, ModelListener } from './types'
 
 /**
- * Model and WASM files are fetched from here at runtime. IMG.LY's CDN is the
- * library default; set VITE_BG_ASSET_PATH to serve your own copy.
+ * Model and WASM files are served by the site itself from /model/, copied
+ * there by tools/fetch-model.mjs. VITE_BG_ASSET_PATH points somewhere else.
+ * The library needs a full address, so it is resolved against this page.
  */
-const PUBLIC_PATH: string =
-  import.meta.env.VITE_BG_ASSET_PATH ??
-  'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/'
+const PUBLIC_PATH: string = new URL(import.meta.env.VITE_BG_ASSET_PATH ?? '/model/', globalThis.location.href).href
 
+// Keep in step with KEYS in tools/fetch-model.mjs.
 const MODEL = 'isnet_fp16'
 const RESOURCES = [
   `/models/${MODEL}`,

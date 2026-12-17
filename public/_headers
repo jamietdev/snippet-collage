@@ -1,16 +1,20 @@
 # Cross-origin isolation lets the cutout model use more than one thread.
-# The content security policy lets only this site's own code run. The model
-# comes from staticimgly.com and turns its runtime into blob: workers; HEIC
+# The content security policy lets only this site's own code run. The cutout
+# library turns its runtime into blob: workers; HEIC
 # decoding loads WASM from a data: URL; usage counts go to PostHog. 'unsafe-eval'
 # is for ndarray (used by the cutout library), which builds functions from strings.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://staticimgly.com https://us.i.posthog.com https://us-assets.i.posthog.com blob: data:; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com blob: data:; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 # File names here change whenever their contents do, so browsers can keep them.
 /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Model chunks are named by their SHA-256, so they never change either.
+/model/chunks/*
   Cache-Control: public, max-age=31536000, immutable

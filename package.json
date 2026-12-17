@@ -8,7 +8,9 @@
   },
   "type": "module",
   "scripts": {
+    "predev": "node tools/fetch-model.mjs",
     "dev": "vite",
+    "prebuild": "node tools/fetch-model.mjs",
     "build": "tsc -b && vite build && vite build --ssr src/site/prerender.tsx --outDir dist-ssr && node tools/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",

@@ -58,8 +58,8 @@ export function Privacy() {
 
       <h2>What we download for you</h2>
       <p>
-        The first time you make a collage, your browser downloads the cutout model from IMG.LY&rsquo;s file server
-        (staticimgly.com). Like any download, that server sees your IP address and browser. No photos are sent.
+        The first time you make a collage, your browser downloads the cutout model (about 100 MB) from this site and
+        keeps it for next time. No photos are sent.
       </p>
 
       <h2>Hosting</h2>
