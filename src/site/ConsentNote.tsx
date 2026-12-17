@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import {
   analyticsActive,
   analyticsChoice,
+  analyticsMustAsk,
   setAnalyticsChoice,
   startAnalytics,
   subscribeAnalyticsChoice,
@@ -15,13 +16,14 @@ function useChoice() {
 
 /**
  * Asks once whether Snippet may remember this device with an anonymous ID.
- * Shown only where analytics runs (the live site), and only until answered.
+ * Shown only where analytics runs (the live site), only where consent is
+ * needed (the EU, EEA, UK and Switzerland), and only until answered.
  */
 export function ConsentNote() {
   const choice = useChoice()
   useEffect(() => startAnalytics(), [])
 
-  if (!analyticsActive() || choice !== null) return null
+  if (!analyticsActive() || choice !== null || !analyticsMustAsk()) return null
   const answer = setAnalyticsChoice
   return (
     <aside className="consent-note" aria-label="Usage counts">

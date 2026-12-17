@@ -1,9 +1,18 @@
 {
-  // Cloudflare hosting: static files only, no server code. Headers are in public/_headers.
+  // Cloudflare hosting: static files, plus a small Worker (worker/index.ts) that only
+  // answers /api/*. Headers for the files are in public/_headers.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "snippet-collage",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.ts",
   // Pre-rendered pages live at /canvas/index.html etc. and are served at /canvas with no slash
   // (matching the canonical links). Unknown addresses get the app, which picks the page.
-  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash", "not_found_handling": "single-page-application" }
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application",
+    // Only /api/* reaches the Worker; every other request is served as a file directly.
+    "run_worker_first": ["/api/*"]
+  }
 }

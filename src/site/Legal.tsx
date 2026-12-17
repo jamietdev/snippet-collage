@@ -76,9 +76,11 @@ export function Privacy() {
         or colours you pick by hand.
       </p>
       <p>
-        Snippet asks once whether it may remember this device with an anonymous ID, stored in this browser, so return
-        visits can be counted. If you say no, nothing is stored on your device and each visit counts on its own. PostHog
-        is told not to keep your IP address.
+        Snippet remembers this device with an anonymous ID, stored in this browser, so return visits can be counted. In
+        the EU, the UK and Switzerland it asks first, and stores nothing until you say yes. Anywhere, you can turn it
+        off below; then nothing is stored on your device and each visit counts on its own. To tell whether to ask, the
+        site checks which country your connection comes from, through Cloudflare; the country is not kept. PostHog is
+        told not to keep your IP address.
       </p>
       <ConsentSetting />
 

@@ -5,10 +5,12 @@
  * colours picked by hand. Only choices from the app's own lists, counts and
  * timings.
  *
- * Runs only on the live site. Until someone allows it, nothing is stored on
- * their device (PostHog's cookieless mode, which must also be switched on in
- * the PostHog project). Once they allow it, an anonymous ID in localStorage
- * lets return visits be counted.
+ * Runs only on the live site. An anonymous ID in localStorage lets return
+ * visits be counted. In the EU, EEA, UK and Switzerland (asked of the site's
+ * Worker at /api/region) it is stored only once someone allows it; until then
+ * nothing is stored on their device (PostHog's cookieless mode, which must
+ * also be switched on in the PostHog project). Elsewhere it is stored unless
+ * they turn it off on the privacy page.
  *
  * Your own visits: open the site once with ?notrack to stop counting this
  * browser, or ?track to count it again.
@@ -25,6 +27,8 @@ const LIVE_HOSTS = ['snippetcollage.com', 'www.snippetcollage.com']
 /** The visitor's answer to "remember this device": 'yes' or 'no'. */
 const CHOICE_KEY = 'snippet.analytics'
 const IGNORE_KEY = 'snippet.notrack'
+/** Whether this visitor must be asked first: kept for the browser session, so it is looked up once. */
+const REGION_KEY = 'snippet.region'
 
 type Value = string | number | boolean | undefined
 export type Props = Record<string, Value>
@@ -64,10 +68,47 @@ export function analyticsActive() {
 }
 
 export type Choice = 'yes' | 'no' | null
+type Region = 'ask' | 'default'
 
+function session(): Storage | null {
+  try {
+    return sessionStorage
+  } catch {
+    return null
+  }
+}
+
+let region: Region | null = null
+function cachedRegion(): Region | null {
+  const value = session()?.getItem(REGION_KEY)
+  return value === 'ask' || value === 'default' ? value : null
+}
+
+/** Looks up whether consent is needed here. Any failure counts as "ask". */
+async function loadRegion(): Promise<Region> {
+  region ??= cachedRegion()
+  if (region) return region
+  let found: Region = 'ask'
+  try {
+    const response = await fetch('/api/region', { cache: 'no-store' })
+    if (response.ok && (await response.json())?.ask === false) found = 'default'
+  } catch {
+    // Offline or blocked: ask, to be safe.
+  }
+  session()?.setItem(REGION_KEY, found)
+  return (region = found)
+}
+
+/** True where the consent note must be shown before an ID is stored; false until that is known. */
+export function analyticsMustAsk() {
+  return region === 'ask'
+}
+
+/** The visitor's own answer if they gave one; otherwise "yes" where no consent is needed. */
 export function analyticsChoice(): Choice {
   const value = store()?.getItem(CHOICE_KEY)
-  return value === 'yes' || value === 'no' ? value : null
+  if (value === 'yes' || value === 'no') return value
+  return region === 'default' ? 'yes' : null
 }
 
 function applyChoice(ph: PostHog, choice: Choice) {
@@ -93,7 +134,9 @@ export function setAnalyticsChoice(choice: 'yes' | 'no') {
 export function startAnalytics() {
   if (started || !analyticsActive()) return
   started = true
-  void import('posthog-js/no-external').then(({ default: ph }) => {
+  void Promise.all([import('posthog-js/no-external'), loadRegion()]).then(([{ default: ph }]) => {
+    // The note and the privacy page re-read the choice now that the region is known.
+    for (const listener of choiceListeners) listener()
     ph.init(KEY, {
       api_host: HOST,
       before_send: (event) => {
