@@ -343,25 +343,34 @@
     flex-wrap: nowrap;
   }
 
+  /* Seven tabs fit a 360 px phone; narrower screens or large text scroll sideways. */
   .phone-tabs {
     grid-area: tabs;
     display: flex;
     justify-content: space-between;
-    padding: 0 8px;
+    padding: 0 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-top: 1px solid var(--line);
     background: var(--paper);
   }
 
   .phone-tabs button {
     flex: 1 0 auto;
-    padding: 0 6px;
+    padding: 0 4px;
     color: var(--muted);
-    font-size: 13.5px;
+    font-size: 13px;
   }
 
   .phone-tabs .is-on {
     color: var(--ink);
     box-shadow: inset 0 2px 0 var(--tint);
+  }
+
+  @media (max-width: 370px) {
+    .phone-tabs button {
+      padding: 0 2px;
+    }
   }
 
   /* Nothing to edit yet: just the invitation to add photos. */
