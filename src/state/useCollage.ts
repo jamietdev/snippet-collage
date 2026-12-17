@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { canvasSize, OUTLINE_COLOURS, PREVIEW_MAX_EDGE, WORKER_COUNT, type PrintSize, type ShapeId } from '../config'
 import type { Background } from '../lib/backgrounds'
 import { clearSession, deleteAsset, loadSession, saveAsset, saveDoc, type SavedCutout } from '../lib/persistence'
+import { inMemory } from '../lib/keepFile'
 import { isLeaf, type Leaf } from '../lib/leaves'
 import { MAX_SIDE } from '../lib/layout'
 import { createSegmentationClient, type SegmentationClient } from '../lib/segmentation/client'
@@ -239,7 +240,8 @@ export function useCollage(collageId: string) {
       return sharedClient().finish(ctx.getImageData(0, 0, canvas.width, canvas.height))
     }
 
-    const placeDesign = async (file: File) => {
+    const placeDesign = async (picked: File) => {
+      const file = await inMemory(picked)
       const cutout = await finishPicture(file)
       const id = freshId('L')
       files.current.set(id, file)
@@ -283,6 +285,15 @@ export function useCollage(collageId: string) {
           keys.current.set(id, key)
           added.push({ id, name: file.name, file, status: 'queued' })
           void saveAsset(collageId, { id, name: file.name, file, cutout: null })
+          // Swap the link to the file on disk for a copy in memory, read now
+          // while the file is surely still there (see keepFile.ts).
+          inMemory(file)
+            .then((copy) => {
+              if (files.current.get(id) !== file) return
+              files.current.set(id, copy)
+              dispatch({ type: 'asset/patch', id, patch: { file: copy } })
+            })
+            .catch(() => {})
           createImageBitmap(file, { resizeWidth: 160, resizeQuality: 'medium' })
             .then((thumb) => {
               if (files.current.has(id)) dispatch({ type: 'asset/patch', id, patch: { thumb } })
