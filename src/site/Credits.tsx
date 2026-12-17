@@ -65,17 +65,12 @@ export function Credits() {
       <p>The watercolour backgrounds and painted designs were made for Snippet.</p>
 
       <h2>Snippet&rsquo;s own code</h2>
-      <p>
-        Snippet is free software under the GNU Affero General Public License, version 3 or later.
-        {SOURCE_URL ? (
-          <>
-            {' '}
-            You can read, copy and change its <a href={SOURCE_URL}>source code</a>.
-          </>
-        ) : (
-          ' Its source code will be published here.'
-        )}
-      </p>
+      <p>Snippet is free software under the GNU Affero General Public License, version 3 or later.</p>
+      {SOURCE_URL && (
+        <p>
+          <a href={SOURCE_URL}>Source code</a>
+        </p>
+      )}
     </TextPage>
   )
 }
