@@ -69,7 +69,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I print my collage?',
-    a: 'Yes. Choose the 6 × 8 print shape or type in any print size, then export at Print size and print it at home or at any photo print shop.',
+    a: 'Yes! Export your image and then print it at home or at any photo print shop.',
   },
   {
     q: 'Does it work on a phone?',
