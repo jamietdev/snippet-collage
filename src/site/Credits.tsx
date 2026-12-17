@@ -55,6 +55,12 @@ export function Credits() {
         License 1.1.
       </p>
 
+      <h2>Photos</h2>
+      <p>
+        The sample photos and the family example are by Brooke Balentine on{' '}
+        <a href="https://unsplash.com">Unsplash</a>, under the <a href="https://unsplash.com/license">Unsplash License</a>.
+      </p>
+
       <h2>Paintings</h2>
       <p>The watercolour backgrounds and painted designs were made for Snippet.</p>
 

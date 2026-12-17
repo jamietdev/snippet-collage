@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { EXAMPLES, type Example } from './examples'
 import { FAQ, PAGES } from './seo'
 import { SiteFooter, SiteHeader } from './SiteChrome'
+import { SAMPLE_URL } from '../lib/samples'
 
 function ExampleCard({ example }: { example: Example }) {
   return (
@@ -33,6 +34,9 @@ export function Home() {
           <div className="hero-actions">
             <a className="btn btn-primary btn-big" href="/canvas">
               Make your own collage
+            </a>
+            <a className="link-quiet" href={SAMPLE_URL}>
+              Try it with sample photos
             </a>
           </div>
         </section>

@@ -32,6 +32,7 @@ import { isText } from './lib/text'
 import { observeCollage } from './lib/taste'
 import { toSaved, useCollage } from './state/useCollage'
 import { track, trackAction } from './lib/analytics'
+import { loadSamplePhotos, SAMPLE_COLLAGE_NAME } from './lib/samples'
 
 /** Each press of Smaller or Bigger changes a cutout's size by this much. */
 const SIZE_STEP = 1.15
@@ -77,10 +78,14 @@ interface Props {
   saveFileRef: RefObject<(() => string) | null>
   /** Opens a dropped collage file as a new collage. */
   onOpenFile(file: File): void
+  /** Add the sample photos as soon as this collage has loaded (opened from "Try with sample photos"). */
+  addSamples?: boolean
+  /** Called once the sample request has been handled, so it is not repeated. */
+  onSamplesTaken?(): void
 }
 
 /** The editor for one collage. Mounted fresh (by key) for each collage opened. */
-export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFileRef, onOpenFile }: Props) {
+export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFileRef, onOpenFile, addSamples, onSamplesTaken }: Props) {
   const { state, actions } = useCollage(collage.id)
   const { doc, assets, selectedId } = state
   const photos = useMemo(() => assets.filter((a) => !isLeaf(a.id)), [assets])
@@ -96,6 +101,7 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
   const [tab, setTab] = useState<PhoneTab>('photos')
   // Which sticker the phone's border slider is open for; picking another closes it.
   const [borderFor, setBorderFor] = useState<string | null>(null)
+  const [loadingSamples, setLoadingSamples] = useState(false)
 
   const placed = useMemo(() => new Set(doc.layers.map((l) => l.id)), [doc.layers])
   const working = assets.filter((a) => a.status === 'queued' || a.status === 'processing').length
@@ -137,7 +143,7 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
   }, [toast])
 
   const addFiles = useCallback(
-    (list: File[], via: 'picker' | 'drop') => {
+    (list: File[], via: 'picker' | 'drop' | 'sample') => {
       // A saved collage opens as its own collage rather than being skipped.
       const collageFiles = list.filter((f) => isCollageFileName(f.name))
       const images = list.filter((f) => f.type.startsWith('image/') || IMAGE_NAME.test(f.name))
@@ -152,6 +158,26 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
     },
     [actions, onOpenFile],
   )
+
+  const trySamples = useCallback(async () => {
+    setLoadingSamples(true)
+    try {
+      const files = await loadSamplePhotos()
+      if (collage.name === 'Untitled collage') onRename(collage.id, SAMPLE_COLLAGE_NAME)
+      addFiles(files, 'sample')
+    } catch {
+      setToast('The sample photos could not be loaded. Check your connection and try again.')
+    } finally {
+      setLoadingSamples(false)
+    }
+  }, [addFiles, collage.id, collage.name, onRename])
+
+  // Opened from "Try with sample photos": add them once this collage has loaded.
+  useEffect(() => {
+    if (!addSamples || !state.hydrated) return
+    onSamplesTaken?.()
+    if (photos.length === 0) void trySamples()
+  }, [addSamples, state.hydrated, photos.length, onSamplesTaken, trySamples])
 
   // Photos can be dropped anywhere on the page.
   useEffect(() => {
@@ -416,14 +442,40 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
         <strong>Opening collage</strong>
       </div>
     )
-  } else if (isEmpty) {
+  } else if (isEmpty && loadingSamples) {
     overlay = (
-      <button className="dropzone" onClick={choose}>
+      <div className="stage-note" role="status">
+        <i className="spinner lg" />
+        <strong>Getting the sample photos</strong>
+      </div>
+    )
+  } else if (isEmpty) {
+    // The whole box opens the photo picker for a mouse; keyboards and screen
+    // readers use the two buttons inside it.
+    overlay = (
+      <div className="dropzone" onClick={choose}>
         <strong className="for-mouse">Drop photos here</strong>
         <strong className="for-touch">Add your photos</strong>
         <span>Snippet cuts out everyone and arranges them for you</span>
-        <em className="btn btn-primary">Choose photos</em>
-      </button>
+        <button
+          className="btn btn-primary"
+          onClick={(e) => {
+            e.stopPropagation()
+            choose()
+          }}
+        >
+          Choose photos
+        </button>
+        <button
+          className="link-btn dropzone-sample"
+          onClick={(e) => {
+            e.stopPropagation()
+            void trySamples()
+          }}
+        >
+          or try with sample photos
+        </button>
+      </div>
     )
   } else if (!hasLayers && working > 0) {
     overlay = (

@@ -43,8 +43,19 @@
   max-width: 26ch;
 }
 
-.dropzone em {
+.dropzone .btn-primary {
   margin-top: 12px;
+}
+
+.dropzone .dropzone-sample {
+  margin-top: 4px;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.dropzone .dropzone-sample:hover {
+  color: var(--ink);
 }
 
 .stage-note {
@@ -120,6 +131,7 @@
 
 .dropzone {
   margin: 14px;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;

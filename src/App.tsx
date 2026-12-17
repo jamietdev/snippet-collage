@@ -5,11 +5,31 @@ import { trackAction } from './lib/analytics'
 import { importCollage, readCollageFile } from './lib/collageFile'
 import { loadLibrary, newCollage, storeLibrary, type Library } from './lib/collages'
 import { deleteCollageData } from './lib/persistence'
+import { SAMPLE_COLLAGE_NAME, takeSampleRequest } from './lib/samples'
 import { PAGES } from './site/seo'
+
+/** Read once, when the editor first loads: opened from "Try with sample photos". */
+const SAMPLE_REQUESTED = takeSampleRequest()
+
+/**
+ * The list of collages to start with. Asked for the sample photos, the open
+ * collage takes them if it is empty; otherwise they go in a new one.
+ */
+function initialLibrary(): Library {
+  const lib = loadLibrary()
+  if (!SAMPLE_REQUESTED) return lib
+  const active = lib.list.find((c) => c.id === lib.current) ?? lib.list[0]
+  if (active && !active.thumb) return lib
+  const collage = newCollage(SAMPLE_COLLAGE_NAME)
+  return { list: [collage, ...lib.list], current: collage.id }
+}
 
 /** The shell: a drawer listing every collage, and the editor for the open one. */
 export default function App() {
-  const [library, setLibrary] = useState<Library>(loadLibrary)
+  const [library, setLibrary] = useState<Library>(initialLibrary)
+  // The collage that gets the sample photos once it has loaded, if any.
+  const [sampleFor, setSampleFor] = useState(() => (SAMPLE_REQUESTED ? (library.list.find((c) => c.id === library.current) ?? library.list[0]).id : null))
+  const samplesTaken = useCallback(() => setSampleFor(null), [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [fileNote, setFileNote] = useState<{ text: string; error?: boolean } | null>(null)
   const saveFileRef = useRef<(() => string) | null>(null)
@@ -118,7 +138,7 @@ export default function App() {
         onClose={toggleSidebar}
       />
       {sidebarOpen && <div className="scrim" onClick={toggleSidebar} />}
-      <Editor key={active.id} collage={active} onRename={rename} onSnapshot={snapshot} onToggleSidebar={toggleSidebar} saveFileRef={saveFileRef} onOpenFile={openFile} />
+      <Editor key={active.id} collage={active} addSamples={active.id === sampleFor} onSamplesTaken={samplesTaken} onRename={rename} onSnapshot={snapshot} onToggleSidebar={toggleSidebar} saveFileRef={saveFileRef} onOpenFile={openFile} />
     </div>
   )
 }
