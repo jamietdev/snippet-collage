@@ -49,6 +49,16 @@
   margin-top: 14px;
 }
 
+.export-photos {
+  width: 100%;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.export-photos + .export-actions {
+  margin-top: 10px;
+}
+
 .export-file {
   margin-top: 12px;
   font-size: 12.5px;

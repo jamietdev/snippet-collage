@@ -342,9 +342,11 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
     max: number
     changed: boolean
   } | null>(null)
-  const latest = useRef({ doc, selectedId, scale, stageW, docW, docH, cutouts, onSelect, onLayerChange })
+  /** A pinch away from any sticker zooms the whole collage instead. */
+  const boardPinch = useRef<{ distance: number; cx: number; cy: number; z: number; x: number; y: number } | null>(null)
+  const latest = useRef({ doc, selectedId, scale, stageW, docW, docH, cutouts, onSelect, onLayerChange, onZoom })
   useLayoutEffect(() => {
-    latest.current = { doc, selectedId, scale, stageW, docW, docH, cutouts, onSelect, onLayerChange }
+    latest.current = { doc, selectedId, scale, stageW, docW, docH, cutouts, onSelect, onLayerChange, onZoom }
   })
 
   /** Single-finger edits cut short by a pinch are not saved. */
@@ -384,6 +386,17 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
       return before
     }
 
+    /** The two fingers' midpoint from the canvas area's centre, and their spread, in screen pixels. */
+    const screenFingers = (e: TouchEvent) => {
+      const rect = el.getBoundingClientRect()
+      const [a, b] = [e.touches[0], e.touches[1]]
+      return {
+        cx: (a.clientX + b.clientX) / 2 - rect.left - rect.width / 2,
+        cy: (a.clientY + b.clientY) / 2 - rect.top - rect.height / 2,
+        distance: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
+      }
+    }
+
     const onDown = (e: PointerEvent) => {
       if (e.isPrimary) before = latest.current.selectedId
     }
@@ -409,7 +422,11 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
       const node = id ? stage.findOne(`#cutout-${id}`) : undefined
       const text = now.doc.layers.find((l) => l.id === id)?.text
       const cutout = id ? (text ? layoutText(text) : now.cutouts.get(id)) : undefined
-      if (!id || !node || !cutout) return
+      if (!id || !node || !cutout) {
+        const v = view.current
+        boardPinch.current = { ...screenFingers(e), z: v.z, x: v.x, y: v.y }
+        return
+      }
       const size = node.scaleX()
       pinch.current = {
         id,
@@ -430,6 +447,18 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
       if (!pinching.current) return
       e.preventDefault()
       e.stopPropagation()
+      const board = boardPinch.current
+      if (board && e.touches.length >= 2) {
+        // The collage point that started between the fingers stays between them.
+        const { cx, cy, distance } = screenFingers(e)
+        const v = view.current
+        const next = Math.min(MAX_ZOOM, Math.max(1, (board.z * distance) / board.distance))
+        v.x = cx - ((board.cx - board.x) / board.z) * next
+        v.y = cy - ((board.cy - board.y) / board.z) * next
+        v.z = next
+        requestView()
+        return
+      }
       const stage = stageRef.current
       const p = pinch.current
       if (!stage || !p || e.touches.length < 2) return
@@ -458,6 +487,10 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
     const onEnd = (e: TouchEvent) => {
       if (!pinching.current) return
       e.stopPropagation()
+      if (boardPinch.current && e.touches.length < 2) {
+        boardPinch.current = null
+        latest.current.onZoom(view.current.z)
+      }
       const p = pinch.current
       if (p && e.touches.length < 2) {
         pinch.current = null
@@ -482,7 +515,7 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
       el.removeEventListener('touchend', onEnd, options)
       el.removeEventListener('touchcancel', onEnd, options)
     }
-  }, [syncRotateHandles])
+  }, [syncRotateHandles, requestView])
 
   /** While zoomed in, dragging the background (not a cutout) moves the view. */
   const startPan = (clientX: number, clientY: number) => {
@@ -500,6 +533,27 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
     }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', stop)
+  }
+
+  /** The same with one finger; a second finger hands over to the pinch. */
+  const startTouchPan = (touch: Touch) => {
+    const v = view.current
+    if (v.z <= 1) return
+    const from = { x: touch.clientX, y: touch.clientY, panX: v.x, panY: v.y }
+    const move = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || pinching.current) return stop()
+      v.x = from.panX + (e.touches[0].clientX - from.x)
+      v.y = from.panY + (e.touches[0].clientY - from.y)
+      requestView()
+    }
+    const stop = () => {
+      window.removeEventListener('touchmove', move)
+      window.removeEventListener('touchend', stop)
+      window.removeEventListener('touchcancel', stop)
+    }
+    window.addEventListener('touchmove', move)
+    window.addEventListener('touchend', stop)
+    window.addEventListener('touchcancel', stop)
   }
 
   const ready = box.w > 0
@@ -536,7 +590,10 @@ export function CanvasStage({ doc, assets, selectedId, onSelect, onLayerChange, 
                 }
               }}
               onTouchStart={(e) => {
-                if (e.target === e.target.getStage() || e.target.name() === 'background') onSelect(null)
+                if (e.target === e.target.getStage() || e.target.name() === 'background') {
+                  onSelect(null)
+                  if (e.evt.touches.length === 1) startTouchPan(e.evt.touches[0])
+                }
               }}
               onDragStart={() => setMoving(true)}
               onDragMove={syncRotateHandles}

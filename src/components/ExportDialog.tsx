@@ -8,6 +8,19 @@ import { CloseIcon, DownloadIcon } from './icons'
 
 type Format = 'png' | 'jpeg'
 
+/**
+ * Phones and tablets that can hand an image to the share sheet, where
+ * "Save Image" puts it straight into Photos instead of the Files app.
+ */
+function canSharePhotos(): boolean {
+  if (!window.matchMedia('(hover: none)').matches || typeof navigator.canShare !== 'function') return false
+  try {
+    return navigator.canShare({ files: [new File([''], 'collage.png', { type: 'image/png' })] })
+  } catch {
+    return false
+  }
+}
+
 const EXPORT_SIZES = [
   { ratio: 1, label: 'Standard' },
   { ratio: 2, label: 'High-res' },
@@ -34,10 +47,14 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [pixelRatio, setPixelRatio] = useState(2)
-  const [busy, setBusy] = useState<Format | null>(null)
+  const [busy, setBusy] = useState<Format | 'photos' | null>(null)
+  const [sharePhotos] = useState(canSharePhotos)
+  // Drawn, but drawing took so long that the share sheet needs a fresh tap.
+  const [readyToShare, setReadyToShare] = useState<File | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { w, h } = canvasSize(doc)
+  const sizeLabel = EXPORT_SIZES.find((s) => s.ratio === pixelRatio)?.label ?? pixelRatio
   const print = printInches(doc)
   const dpi = print ? (w * pixelRatio) / print.w : 0
   // Wider collages take more of the envelope's width.
@@ -69,7 +86,6 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
   }, [doc, assets])
 
   async function save(format: Format) {
-    const sizeLabel = EXPORT_SIZES.find((s) => s.ratio === pixelRatio)?.label ?? pixelRatio
     setBusy(format)
     setError(null)
     setSaved(null)
@@ -88,6 +104,41 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
     } finally {
       setBusy(null)
     }
+  }
+
+  async function share(file: File) {
+    setReadyToShare(null)
+    try {
+      await navigator.share({ files: [file] })
+      setSaved('Done. If you chose “Save Image”, it is in Photos.')
+      track('exported', { size: sizeLabel, format: 'photos', ...collageSettings(doc, collageId) })
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : ''
+      if (name === 'AbortError') return
+      if (name === 'NotAllowedError') return setReadyToShare(file)
+      track('export_failed', { format: 'photos', size: sizeLabel, reason: errorReason(e) })
+      setError('The share sheet did not open. Try Save PNG instead.')
+    }
+  }
+
+  async function saveToPhotos() {
+    if (readyToShare) return share(readyToShare)
+    setBusy('photos')
+    setError(null)
+    setSaved(null)
+    let file: File
+    try {
+      const canvas = await renderCollage(doc, assets, { pixelRatio, source: 'full' })
+      const blob = await canvasToBlob(canvas, 'image/png')
+      file = new File([blob], `snippet-collage-${timestamp()}.png`, { type: 'image/png' })
+    } catch (e) {
+      track('export_failed', { format: 'photos', size: sizeLabel, reason: errorReason(e) })
+      setError('The image could not be made. Try a smaller size.')
+      return
+    } finally {
+      setBusy(null)
+    }
+    await share(file)
   }
 
   return (
@@ -149,8 +200,14 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
           </p>
         )}
 
+        {sharePhotos && (
+          <button className="btn btn-primary export-photos" onClick={saveToPhotos} disabled={busy !== null}>
+            <DownloadIcon />
+            {busy === 'photos' ? 'Getting it ready…' : readyToShare ? 'Ready: tap to save to Photos' : 'Save to Photos'}
+          </button>
+        )}
         <div className="export-actions">
-          <button className="btn btn-primary" onClick={() => save('png')} disabled={busy !== null}>
+          <button className={`btn ${sharePhotos ? '' : 'btn-primary'}`} onClick={() => save('png')} disabled={busy !== null}>
             <DownloadIcon />
             {busy === 'png' ? 'Saving…' : 'Save PNG'}
           </button>
@@ -175,7 +232,7 @@ export function ExportDialog({ doc, assets, collageId, onSaveFile, onClose }: Pr
           Or save a collage file to keep editing later
         </button>
         <p className={`export-note ${error ? 'is-error' : ''}`} role="status">
-          {error ?? saved ?? 'PNG is lossless. JPEG is smaller.'}
+          {error ?? saved ?? (sharePhotos ? 'Save to Photos opens the share sheet: pick “Save Image”.' : 'PNG is lossless. JPEG is smaller.')}
         </p>
       </div>
     </dialog>

@@ -450,27 +450,3 @@
     padding-left: 16px;
   }
 }
-
-/* Quiet notes under the empty canvas: privacy, the one-time model download
-   and how collages are kept. Shown on desktop and phones alike. */
-.start-notes {
-  flex: none;
-  display: grid;
-  gap: 4px;
-  max-width: 46ch;
-  padding: 12px 20px 0;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.start-notes p {
-  margin: 0;
-}
-
-@media (max-width: 900px) {
-  .start-notes {
-    padding: 8px 20px 16px;
-  }
-}

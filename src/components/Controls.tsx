@@ -52,7 +52,7 @@ function SizeInput({ value, label, onValue }: { value: number; label: string; on
 }
 
 
-function OutlineRow({
+export function OutlineRow({
   id,
   label,
   value,

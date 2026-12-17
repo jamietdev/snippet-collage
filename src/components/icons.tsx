@@ -112,6 +112,13 @@ export const MinusIcon = (p: P) => (
     <path d="M5 12h14" />
   </Icon>
 )
+/** A sticker's outline: a shape inside a second, offset ring. */
+export const BorderIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 5.5c3 0 6.5 2.5 6.5 6.5S15 18.5 12 18.5 5.5 16 5.5 12 9 5.5 12 5.5Z" />
+    <path d="M12 2.5c4.5 0 9.5 3.5 9.5 9.5s-5 9.5-9.5 9.5S2.5 18 2.5 12 7.5 2.5 12 2.5Z" strokeDasharray="2.5 2.5" />
+  </Icon>
+)
 export const CloseIcon = (p: P) => (
   <Icon {...p}>
     <path d="m6 6 12 12M18 6 6 18" />

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CanvasStage } from './components/CanvasStage'
-import { Controls } from './components/Controls'
+import { Controls, OutlineRow } from './components/Controls'
 import { ExportDialog } from './components/ExportDialog'
 import { LayerList } from './components/LayerList'
 import { SaveNote } from './components/SaveNote'
 import { MaskEditor } from './components/MaskEditor'
 import {
   BackwardIcon,
+  BorderIcon,
   BrushIcon,
+  CloseIcon,
   ForwardIcon,
   MinusIcon,
   PlusIcon,
@@ -48,18 +50,6 @@ function readFrame(): FrameStyle {
 }
 
 const ZOOM_STEP = 1.4
-
-// Set once the cutout model has loaded here, so the download note is only
-// shown to people who have not downloaded it yet.
-const CUTOUT_READY_KEY = 'posy.cutoutReady'
-
-function readCutoutReady(): boolean {
-  try {
-    return localStorage.getItem(CUTOUT_READY_KEY) === '1'
-  } catch {
-    return false
-  }
-}
 
 /** On a phone, one of these panels shows at a time under the collage. */
 const PHONE_TABS = [
@@ -104,7 +94,8 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
   const setZoom = useCallback((next: number) => setZoomRaw(Math.min(MAX_ZOOM, Math.max(1, Math.round(next * 100) / 100))), [])
   const inputRef = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState<PhoneTab>('photos')
-  const [cutoutReady] = useState(readCutoutReady)
+  // Which sticker the phone's border slider is open for; picking another closes it.
+  const [borderFor, setBorderFor] = useState<string | null>(null)
 
   const placed = useMemo(() => new Set(doc.layers.map((l) => l.id)), [doc.layers])
   const working = assets.filter((a) => a.status === 'queued' || a.status === 'processing').length
@@ -243,7 +234,7 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
     if (!selectedId) return
     const onDown = (e: PointerEvent) => {
       const target = e.target as Element
-      if (target.closest('.stage-holder, .selection-float, .panel, .toolbar, .suggest, .sidebar, dialog, button, input')) return
+      if (target.closest('.stage-holder, .selection-float, .border-pop, .panel, .toolbar, .suggest, .sidebar, dialog, button, input')) return
       actions.select(null)
     }
     window.addEventListener('pointerdown', onDown)
@@ -288,6 +279,9 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
     },
     [],
   )
+
+  // The phone's border slider for the selected sticker; "All stickers" stays in the Outline tab.
+  const borderLayer = !selectedText && borderFor === selectedId ? doc.layers[selectedIndex] : undefined
 
   const editing = assets.find((a) => a.id === editingId && a.cutout)
   const loadEditingSource = useCallback(
@@ -414,15 +408,6 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
     }
   }
 
-  useEffect(() => {
-    if (state.model.phase !== 'ready') return
-    try {
-      localStorage.setItem(CUTOUT_READY_KEY, '1')
-    } catch {
-      // Not saved; the download note may show again next visit.
-    }
-  }, [state.model.phase])
-
   let overlay = null
   if (!state.hydrated) {
     overlay = (
@@ -527,17 +512,27 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
                 Touch up
               </button>
             )}
+            {!selectedText && (
+              <button
+                className={`when-selected phone-only ${borderLayer ? 'is-on' : ''}`}
+                onClick={() => setBorderFor(borderLayer ? null : selectedId)}
+                aria-expanded={!!borderLayer}
+              >
+                <BorderIcon />
+                Border
+              </button>
+            )}
             <button
               className="when-selected phone-only"
               onClick={() => selectedId && actions.step(selectedId, 'up')}
               disabled={selectedIndex < 0 || selectedIndex === doc.layers.length - 1}
             >
               <ForwardIcon />
-              Forward
+              Raise
             </button>
             <button className="when-selected phone-only" onClick={() => selectedId && actions.step(selectedId, 'down')} disabled={selectedIndex < 1}>
               <BackwardIcon />
-              Backward
+              Lower
             </button>
             {!selectedText && (
               <>
@@ -594,13 +589,19 @@ export function Editor({ collage, onRename, onSnapshot, onToggleSidebar, saveFil
             overlay={overlay}
             title={titleField('in-stage')}
           />
-          {isEmpty && (
-            <div className="start-notes">
-              <p>Your photos stay on your device.</p>
-              {!cutoutReady && state.model.phase !== 'ready' && (
-                <p>The first time, Snippet downloads its cutout tool (about 100 MB). Wi-Fi helps.</p>
-              )}
-              <p>Collages are kept in this browser, so clearing browser data deletes them. “Save file” in Your collages keeps a backup.</p>
+          {borderLayer && (
+            <div className="border-pop" role="dialog" aria-label="Sticker border">
+              <OutlineRow
+                id="outline-pop"
+                label="Border"
+                value={borderLayer.outline ?? doc.outline}
+                color={borderLayer.outlineColor ?? doc.outlineColor ?? '#ffffff'}
+                onValue={(outline) => actions.setLayerOutline(borderLayer.id, { outline })}
+                onColor={(outlineColor) => actions.setLayerOutline(borderLayer.id, { outlineColor })}
+              />
+              <button className="icon-btn border-pop-close" onClick={() => setBorderFor(null)} aria-label="Close border">
+                <CloseIcon />
+              </button>
             </div>
           )}
         </div>

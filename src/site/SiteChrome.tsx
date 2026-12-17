@@ -27,7 +27,7 @@ export function SiteHeader() {
         Snippet
       </a>
       <a className="link-quiet" href="/canvas">
-        {returning ? 'Your collages' : 'Make a collage'}
+        {returning ? 'Your collages' : 'Make your own collage'}
       </a>
     </header>
   )
@@ -45,7 +45,7 @@ export function SiteFooter() {
         )}
       </span>
       <nav aria-label="About Snippet">
-        <a href="/canvas">Make a collage</a>
+        <a href="/canvas">Make your own collage</a>
         <a href="/about">About</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>

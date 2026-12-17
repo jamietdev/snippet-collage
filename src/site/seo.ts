@@ -22,7 +22,7 @@ export const PAGES: Record<'home' | 'canvas' | 'about' | 'privacy' | 'terms' | '
   },
   canvas: {
     path: '/canvas',
-    title: 'Make a collage · Snippet',
+    title: 'Make your own collage · Snippet',
     description: 'Add photos and Snippet cuts out everyone and arranges them into a collage you can print or share.',
     noindex: true,
   },
